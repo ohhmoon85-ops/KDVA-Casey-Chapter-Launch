@@ -8,6 +8,7 @@ import {
   checkInsForEvent,
   getKioskLast,
   isMember,
+  removeCheckIn,
   saveCheckIn,
   setKioskLast,
   type CheckIn,
@@ -245,10 +246,25 @@ export function RsvpForm({
         <div className="returning">
           {returning.map((c) => (
             <div className="banner" key={c.id}>
-              ✓ Checked in as <b>{c.name}</b>
-              {isMember(c.member) ? (
-                ' · KDVA member'
-              ) : (
+              <div className="returning-head">
+                <span>
+                  ✓ Checked in as <b>{c.name}</b>
+                  {isMember(c.member) ? ' · KDVA member' : null}
+                </span>
+                {/* Clears this phone's memory of the line only — handy on a
+                    phone that signed up a whole family, or after a test. */}
+                <button
+                  className="pill"
+                  type="button"
+                  onClick={() => {
+                    removeCheckIn(c.id);
+                    setReturning((list) => list.filter((x) => x.id !== c.id));
+                  }}
+                >
+                  REMOVE
+                </button>
+              </div>
+              {isMember(c.member) ? null : (
                 <Link className="btn btn-ghost" href={`/thanks?r=${c.id}`}>
                   JOIN KDVA NOW — FREE
                 </Link>

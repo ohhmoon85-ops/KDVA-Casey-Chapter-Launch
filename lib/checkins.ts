@@ -65,6 +65,11 @@ export function saveCheckIn(entry: Omit<CheckIn, 'event' | 'at'>) {
   writeAll([{ ...entry, event: EVENT, at: Date.now() }, ...rest]);
 }
 
+/** Forget one check-in on this phone only. The RSVP itself is untouched. */
+export function removeCheckIn(id: number) {
+  writeAll(readAll().filter((c) => !(c.event === EVENT && c.id === id)));
+}
+
 export function updateMember(id: number, member: MemberState) {
   writeAll(readAll().map((c) => (c.event === EVENT && c.id === id ? { ...c, member } : c)));
 }

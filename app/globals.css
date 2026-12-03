@@ -553,6 +553,17 @@
     margin-top: 10px;
   }
 
+  .returning-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .returning-head .pill {
+    flex: 0 0 auto;
+  }
+
   /* --- roster additions --- */
   .tag-wants {
     font-style: normal;

@@ -13,7 +13,7 @@ function reject(message: string, status = 400) {
 }
 
 /**
- * For someone who checked in only and changed their mind. The phone that
+ * For someone who registered only and changed their mind. The phone that
  * made the RSVP holds a token for that one row; without it nobody can turn
  * an RSVP they did not make into a membership.
  */
@@ -32,22 +32,29 @@ export async function POST(req: Request) {
   const input = body as Record<string, unknown>;
 
   if (!joinTokenMatches(input.id, input.token)) {
-    return reject('This check-in cannot be changed from here. Ask a KDVA staff member.', 403);
+    return reject('This registration cannot be changed from here. Ask a KDVA staff member.', 403);
   }
 
-  if (!isServiceStatus(input.status)) {
-    return reject('Pick your service status to join KDVA.');
+  // Optional: a registration made since rank became required already has
+  // both, and then the phone sends neither.
+  const given = input.status !== undefined && input.status !== null && input.status !== '';
+  if (given && !isServiceStatus(input.status)) {
+    return reject('Pick your service status.');
   }
-  if (!composeRank(input.status, input.rank)) {
-    return reject('Pick your rank to join KDVA.');
+  if (given && !composeRank(input.status, input.rank)) {
+    return reject('Pick your rank.');
   }
 
   try {
-    const result = await joinFromRsvp(input.id as number, input.status, input.rank);
+    const result = given
+      ? await joinFromRsvp(input.id as number, input.status, input.rank)
+      : await joinFromRsvp(input.id as number);
     if (result === 'not found') {
-      return reject('This check-in cannot be changed from here. Ask a KDVA staff member.', 404);
+      return reject('This registration cannot be changed from here. Ask a KDVA staff member.', 404);
     }
-    if (typeof result === 'object') return reject(GENERIC, 502);
+    if (typeof result === 'object') {
+      return result.error === 'rank' ? reject('Pick your rank.') : reject(GENERIC, 502);
+    }
     return NextResponse.json({ ok: true, member: result });
   } catch (err) {
     console.error('join threw', err);

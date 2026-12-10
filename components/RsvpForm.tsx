@@ -29,8 +29,9 @@ const STATS_REFRESH_MS = 60_000;
 /**
  * Uncontrolled on purpose: when a save fails the inputs are never
  * re-rendered, so whatever the person typed is still sitting there. Only
- * the parts that change what else is on screen — "I am", the email for the
- * army.mil tip, and the join choice — are tracked in state.
+ * the parts that change what else is on screen — "I am", service status
+ * and rank (asked of everyone), the email for the army.mil tip, and the
+ * join choice — are tracked in state.
  *
  * Joining is a choice between two buttons with neither picked, never a
  * box ticked in advance.
@@ -43,7 +44,7 @@ export function RsvpForm({
 }: {
   closed: boolean;
   eventDay: boolean;
-  /** The door tablet: remembers nothing, shows nobody's earlier check-in. */
+  /** The door tablet: remembers nothing, shows nobody's earlier registration. */
   kiosk: boolean;
   /** Arrived from "Register a colleague (same unit)". */
   same: boolean;
@@ -155,6 +156,12 @@ export function RsvpForm({
       return;
     }
 
+    const problem = joinFieldsError(status, rank);
+    if (problem) {
+      fail(problem, status ? '#f-rank' : '#f-status');
+      return;
+    }
+
     const email = String(data.get('email') ?? '').trim();
     if (!email) {
       fail('Enter your email so we can send you the reminder.', '#f-email');
@@ -166,22 +173,15 @@ export function RsvpForm({
     }
 
     if (join === null) {
-      fail('Pick one: join KDVA, or check in only.', '#f-join-yes');
+      fail('Pick one: join KDVA, or register only.', '#f-join-yes');
       return;
     }
-    if (join) {
-      const problem = joinFieldsError(status, rank);
-      if (problem) {
-        fail(problem, status ? '#f-join-rank' : '#f-join-status');
-        return;
-      }
-      if (askConsent && !consent) {
-        fail(
-          'Only choose JOIN if your colleague asked to join. Otherwise pick CHECK IN ONLY.',
-          '#f-consent',
-        );
-        return;
-      }
+    if (join && askConsent && !consent) {
+      fail(
+        'Only choose JOIN if your colleague asked to join. Otherwise pick REGISTER ONLY.',
+        '#f-consent',
+      );
+      return;
     }
 
     const affiliationValue = String(data.get('affiliation') ?? '');
@@ -200,8 +200,9 @@ export function RsvpForm({
           affiliation: affiliationValue,
           unit,
           email,
+          status,
+          ...(status === '민간인' ? {} : { rank }),
           join,
-          ...(join ? { status, rank } : {}),
         }),
       });
 
@@ -223,6 +224,8 @@ export function RsvpForm({
         member: payload.member,
         affiliation: affiliationValue,
         unit,
+        status,
+        rank: status === '민간인' ? '' : rank,
       };
 
       // Stays disabled through the navigation so a second tap cannot add a
@@ -248,7 +251,7 @@ export function RsvpForm({
             <div className="banner" key={c.id}>
               <div className="returning-head">
                 <span>
-                  ✓ Checked in as <b>{c.name}</b>
+                  ✓ Registered as <b>{c.name}</b>
                   {isMember(c.member) ? ' · KDVA member' : null}
                 </span>
                 {/* Clears this phone's memory of the line only — handy on a
@@ -275,10 +278,10 @@ export function RsvpForm({
       ) : null}
 
       <div className="rule-thin" />
-      <div className="kicker">{eventDay ? 'CHECK IN' : 'RSVP'}</div>
+      <div className="kicker">{eventDay ? 'REGISTER' : 'RSVP'}</div>
 
       {eventDay ? (
-        <p className="lede">Welcome! Sign in here — it takes 30 seconds. One line per person.</p>
+        <p className="lede">Welcome! Register here — it takes 30 seconds. One line per person.</p>
       ) : closed ? (
         <p className="lede">
           The food count is in, but you can still sign up here — and you are welcome to walk in.
@@ -331,6 +334,17 @@ export function RsvpForm({
             </option>
           ))}
         </select>
+
+        <JoinFields
+          idPrefix="f"
+          status={status}
+          rank={rank}
+          onStatus={(s) => {
+            setStatusTouched(true);
+            setStatus(s);
+          }}
+          onRank={setRank}
+        />
 
         <label className="lbl" htmlFor="f-unit">
           UNIT <span className="opt">(optional)</span>
@@ -389,7 +403,7 @@ export function RsvpForm({
             aria-pressed={join === true}
             onClick={() => setJoin(true)}
           >
-            <b>CHECK IN + JOIN KDVA</b>
+            <b>REGISTER + JOIN KDVA</b>
             <span>Join the KDVA Casey Chapter · Free · 30 seconds</span>
           </button>
           <button
@@ -401,23 +415,10 @@ export function RsvpForm({
               setConsent(false);
             }}
           >
-            <b>CHECK IN ONLY</b>
+            <b>REGISTER ONLY</b>
           </button>
         </div>
         <p className="hint">Email only — no birth date, no phone, no dues.</p>
-
-        {join ? (
-          <JoinFields
-            idPrefix="f-join"
-            status={status}
-            rank={rank}
-            onStatus={(s) => {
-              setStatusTouched(true);
-              setStatus(s);
-            }}
-            onRank={setRank}
-          />
-        ) : null}
 
         {join && askConsent ? (
           <label className="check" htmlFor="f-consent">
@@ -436,7 +437,7 @@ export function RsvpForm({
         </p>
 
         <button className="btn" type="submit" disabled={saving}>
-          {saving ? 'SAVING…' : eventDay ? 'CHECK IN' : 'COUNT ME IN'}
+          {saving ? 'SAVING…' : eventDay ? 'REGISTER' : 'COUNT ME IN'}
         </button>
       </form>
 

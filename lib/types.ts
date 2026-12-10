@@ -6,6 +6,10 @@ export type Rsvp = {
   affiliation: string | null;
   unit: string | null;
   email: string;
+  /** Null on rows from before rank was asked of everyone. */
+  service_status: string | null;
+  /** Raw rank value (see lib/membership.ts); null for a civilian. */
+  rank: string | null;
   wants_membership: boolean;
   created_at: string;
 };
@@ -13,16 +17,16 @@ export type Rsvp = {
 /** A roster row, plus whether that email is already in `members`. */
 export type RosterRow = Rsvp & { is_member: boolean };
 
-/** What POST /api/rsvp accepts. `status` and `rank` only matter when joining. */
+/** What POST /api/rsvp accepts. `rank` may be left out only by a civilian. */
 export type RsvpInput = {
   last_name: string;
   first_name: string;
   affiliation: string;
   unit: string | null;
   email: string;
-  join: boolean;
-  status?: string;
+  status: string;
   rank?: string;
+  join: boolean;
 };
 
 /** What POST /api/rsvp answers. The token lets this phone join later. */

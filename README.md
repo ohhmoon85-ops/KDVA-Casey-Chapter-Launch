@@ -35,10 +35,11 @@ Chapter Year-End Meet & Greet(Live K-POP, BlueBeatz 출연)의 등록·체크인
 
 ## 참석자에게 보이는 화면
 
-1. **`/`** — 등록 폼. 성, 이름, 소속(I am), 부대(선택), 이메일, 그리고
-   **CHECK IN + JOIN KDVA / CHECK IN ONLY** 중 하나(미리 선택돼 있지 않다).
-   가입을 고르면 복무상태·계급을 묻고 회원가입 앱의 `members` 표에 바로 저장한다.
-   같은 휴대폰으로 다시 들어오면 "Checked in as …"와 가입 버튼이 보인다.
+1. **`/`** — 등록 폼. 성, 이름, 소속(I am), 복무상태·계급(필수, 군 미복무 민간인은
+   계급 없음), 부대(선택), 이메일, 그리고 **REGISTER + JOIN KDVA / REGISTER ONLY**
+   중 하나(미리 선택돼 있지 않다). 가입을 고르면 회원가입 앱의 `members` 표에 바로
+   저장한다. 같은 휴대폰으로 다시 들어오면 "Registered as …"와 가입 버튼이 보이고,
+   `REMOVE`로 그 휴대폰에서만 지울 수 있다.
 2. **`/thanks`** — 확인 화면. 티켓도 코드도 QR도 없다. 가입 결과를 보여주고,
    체크인만 한 사람에게는 한 번 더 가입을 권한다.
 3. **`/?kiosk=1`** — 입구 태블릿. 앞사람 정보를 남기지도 보여주지도 않고,
@@ -70,7 +71,8 @@ Chapter Year-End Meet & Greet(Live K-POP, BlueBeatz 출연)의 등록·체크인
 - **`FIND SOMEONE`** — 이름이나 부대로 검색.
 - **`EXPORT CSV`** — 엑셀로 바로 열린다. 한글이 깨지지 않도록 UTF-8 표식(BOM)을
   넣어두었다. Name 열은 "Kim, Minsu"처럼 성, 이름 순이다.
-  열: Name, Affiliation, Unit, Email, Membership interest, KDVA member, RSVP time
+  열: Name, Affiliation, Unit, Rank, Email, Membership interest, KDVA member, RSVP time
+  (Rank는 12/10 이후 등록분부터. 그 전 줄은 비어 있다)
 
 로그인은 12시간 유지된다. 시도는 분당 5회로 제한된다(4자리 PIN 무작정 대입 방지).
 

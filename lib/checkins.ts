@@ -26,6 +26,9 @@ export type CheckIn = {
   member: MemberState;
   affiliation: string;
   unit: string | null;
+  /** Missing on records saved before rank was asked of everyone. */
+  status?: string;
+  rank?: string;
   at: number;
 };
 

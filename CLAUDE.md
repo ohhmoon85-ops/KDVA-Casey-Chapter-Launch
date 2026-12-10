@@ -47,6 +47,10 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    `FREE FOOD / WALK IN, EAT, LISTEN, STAY`(포스터 하단 문구). 당일 체크인하는
    사람에게 지난 마감일을 보이지 않기 위해서다.
 
+   화면 문구는 "check in" 대신 **"register"**를 쓴다(사용자 승인, 12/10):
+   `REGISTER + JOIN KDVA` / `REGISTER ONLY`, "Registered as …", 당일 제목·버튼
+   `REGISTER`, "You're registered. …". 되돌리지 말 것.
+
    또한 푸터에 `/staff` 링크를 넣지 않는다. 예전에 이름 뒤에 두었더니
    "Staff"가 그의 직함처럼 읽혔다. 스태프는 주소를 직접 입력해 들어간다.
 
@@ -67,9 +71,15 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    `RSVPS` / `KDVA MEMBERS` **2개**다. `EXPECTED`는 `RSVPS`와 항상 같아져서 버렸다.
    복원하지 말 것. `KDVA MEMBERS`는 이메일이 실제 `members` 표에 있는 사람 수다.
 
-7. **이메일은 필수이고, 회원가입은 둘 중 하나를 반드시 고른다.**
-   "CHECK IN + JOIN KDVA" / "CHECK IN ONLY". **어느 쪽도 미리 선택해 두지 않는다.**
-   가입을 고르면 복무상태·계급을 받아 `members` 표에 바로 저장한다.
+7. **이메일·복무상태·계급은 필수이고, 회원가입은 둘 중 하나를 반드시 고른다.**
+   "REGISTER + JOIN KDVA" / "REGISTER ONLY". **어느 쪽도 미리 선택해 두지 않는다.**
+
+   복무상태·계급은 가입 여부와 상관없이 **모든 등록자**에게 받는다(12/10 변경).
+   군 미복무 민간인만 계급이 없다. `casey_rsvps.service_status`·`rank`에 원래 값
+   (`lib/membership.ts`의 value)으로 저장하고, 가입할 때 `composeRank()`로 조합해
+   `members` 표에 넣는다. 그래서 나중에 확인 화면에서 가입하거나 스태프가
+   MAKE MEMBER로 처리할 때 계급을 다시 묻지 않는다. 그 전에 등록한 줄은 두 칸이
+   비어 있어 그때만 묻는다.
 
    폼 하단 개인정보 문구는 이렇다.
    > Your details are used to plan this event and, if you choose to join, to
@@ -96,6 +106,10 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    반대로 하면 옛 코드가 없는 열을 요구해 명단이 통째로 안 뜬다.
    실제로 `guests` 열을 지우면서 한 번 겪었다.
 
+   **열을 추가할 때는 반대다: SQL을 먼저, 코드를 나중에.** 지금 코드는 새 열을
+   모르니 무시하지만, 새 코드는 열이 없으면 등록을 전부 실패시킨다.
+   `service_status`·`rank`(`supabase/migrate-add-rank.sql`)를 이 순서로 넣었다.
+
 11. **`members` 표는 회원가입 앱(katusa-membership)의 것이다.** 같은 Supabase
    프로젝트에 있고, HQ 주간 보고 엑셀이 여기서 나온다.
    - 복무상태·계급 `value` 문자열과 `composeRank()` 조합 규칙은 **회원가입 앱의
@@ -110,22 +124,23 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
 
 ## 화면
 
-- `/` 등록 폼. 행사 당일(`isEventDay()`, 서울 시간)엔 `CHECK IN` 문구로 바뀐다.
-  같은 휴대폰으로 다시 오면 "Checked in as …" 배너와 가입 버튼(localStorage
-  `kdva_casey_checkins`, 실패해도 폼은 동작).
+- `/` 등록 폼. 행사 당일(`isEventDay()`, 서울 시간)엔 `REGISTER` 문구로 바뀐다.
+  같은 휴대폰으로 다시 오면 "Registered as …" 배너와 가입 버튼, 줄마다 `REMOVE`
+  (localStorage `kdva_casey_checkins`, 그 휴대폰에서만 지움, 실패해도 폼은 동작).
 - `/?kiosk=1` 입구 태블릿. 기기에 아무것도 남기지 않고, 앞사람을 보여주지 않으며,
   확인 화면에서 6초 뒤 폼으로 돌아온다(가입 패널을 만지는 동안은 멈춘다).
 - `/?same=1` 같은 부대 동료 연속 등록. 직전 기록의 I AM·UNIT을 채운다.
 - `/thanks?r=<id>` 확인 화면 (티켓·코드·QR 없음). 가입 결과, 체크인만 한
   사람에게는 두 번째 가입 권유.
-- `/staff` 명단 — PIN 세션, 통계 2개 + 검색 + 필터 + CSV, 30초마다 새로고침,
+- `/staff` 명단 — PIN 세션, 통계 2개 + 검색 + 필터 + CSV(Rank 열 포함), 30초마다 새로고침,
   행별 `MAKE MEMBER`, `OPEN DOOR TABLET`.
 
 ## API
 
 - `POST /api/rsvp` 등록 + (선택 시) 회원 저장. rate limit 같은 IP 분당 10건.
   응답의 `token`은 그 한 줄만 나중에 가입시킬 수 있는 서명이다.
-- `POST /api/join` 체크인만 했던 사람이 나중에 가입. 토큰 필수, 분당 10건.
+- `POST /api/join` 등록만 했던 사람이 나중에 가입. 토큰 필수, 분당 10건.
+  복무상태·계급은 등록 때 저장된 값을 쓴다(옛 줄만 화면에서 받아 보낸다).
 - `POST /api/staff/join` 스태프가 한 줄을 회원으로 전환. 스태프 세션 필수.
 - `GET /api/stats` **공개.** 이 행사로 가입한 인원 수 하나만 돌려준다
   (`{ joinedTonight }`, 30초 캐시). 이름·이메일 등 다른 정보를 절대 넣지 않는다.

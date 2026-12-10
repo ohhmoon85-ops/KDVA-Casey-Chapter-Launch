@@ -3,7 +3,12 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JoinFields, joinFieldsError } from '@/components/JoinFields';
-import { statusFromAffiliation, type ServiceStatus } from '@/lib/membership';
+import {
+  composeRank,
+  isServiceStatus,
+  statusFromAffiliation,
+  type ServiceStatus,
+} from '@/lib/membership';
 import type { RosterRow } from '@/lib/types';
 
 /** Often enough to watch the count climb at the door, rare enough not to matter. */
@@ -45,6 +50,11 @@ function shortStamp(iso: string): string {
  * Numbers. Names will not normally start that way, but the roster is typed
  * in by strangers and the file gets opened on someone's work laptop.
  */
+/** The rank as the members table and the HQ report write it; '' if unknown. */
+function rankText(r: RosterRow): string {
+  return composeRank(r.service_status, r.rank) ?? '';
+}
+
 function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? '' : String(value);
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
@@ -105,8 +115,15 @@ export function StaffRoster() {
 
   function openMakeMember(row: RosterRow) {
     setOpenId(row.id);
-    setStatus(statusFromAffiliation(row.affiliation));
-    setRank('');
+    // Rows registered since rank became required come filled in; staff
+    // only confirm. Older rows start from the "I am" guess.
+    if (isServiceStatus(row.service_status)) {
+      setStatus(row.service_status);
+      setRank(row.rank ?? '');
+    } else {
+      setStatus(statusFromAffiliation(row.affiliation));
+      setRank('');
+    }
     setJoinError('');
   }
 
@@ -177,6 +194,7 @@ export function StaffRoster() {
       'Name',
       'Affiliation',
       'Unit',
+      'Rank',
       'Email',
       'Membership interest',
       'KDVA member',
@@ -187,6 +205,7 @@ export function StaffRoster() {
       r.name,
       r.affiliation ?? '',
       r.unit ?? '',
+      rankText(r),
       r.email ?? '',
       r.wants_membership ? 'yes' : '',
       r.is_member ? 'yes' : '',
@@ -304,6 +323,7 @@ export function StaffRoster() {
                   <b>{r.name}</b>
                   <span>
                     {r.affiliation ?? ''}
+                    {rankText(r) ? ` · ${rankText(r)}` : ''}
                     {r.unit ? ` · ${r.unit}` : ''}
                     {r.is_member ? (
                       <em className="tag-kdva">KDVA ✓</em>

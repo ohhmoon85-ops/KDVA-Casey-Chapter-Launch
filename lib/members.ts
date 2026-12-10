@@ -29,7 +29,7 @@ export async function addMember(input: {
   rank: unknown;
 }): Promise<JoinResult> {
   const rank = composeRank(input.status, input.rank);
-  if (!rank) return { error: 'Pick your rank to join KDVA.' };
+  if (!rank) return { error: 'rank' };
 
   const name = input.name.replace(', ', ' ').slice(0, 50);
   const station = input.status === '민간인' ? null : input.unit?.trim().slice(0, 100) || null;
@@ -65,17 +65,21 @@ export async function addMember(input: {
  * Turns one RSVP for this event into a membership, after the caller has
  * decided they may (a matching join token, or a signed-in staff member).
  * Marks the RSVP as wanting membership too, so the roster tags agree.
+ *
+ * Status and rank come from the caller when given, otherwise from the
+ * registration itself. Rows from before rank was asked of everyone have
+ * neither, and then the caller has to supply them.
  */
 export async function joinFromRsvp(
   id: number,
-  status: unknown,
-  rank: unknown,
+  status?: unknown,
+  rank?: unknown,
 ): Promise<JoinResult | 'not found'> {
   const db = supabaseAdmin();
 
   const { data: row, error } = await db
     .from(TABLE)
-    .select('id, name, unit, email')
+    .select('id, name, unit, email, service_status, rank')
     .eq('id', id)
     .eq('event', EVENT)
     .maybeSingle();
@@ -86,7 +90,14 @@ export async function joinFromRsvp(
   }
   if (!row) return 'not found';
 
-  const result = await addMember({ name: row.name, unit: row.unit, email: row.email, status, rank });
+  const given = status !== undefined && status !== null && status !== '';
+  const result = await addMember({
+    name: row.name,
+    unit: row.unit,
+    email: row.email,
+    status: given ? status : row.service_status,
+    rank: given ? rank : row.rank,
+  });
   if (typeof result === 'object') return result;
 
   const { error: updateError } = await db.from(TABLE).update({ wants_membership: true }).eq('id', id);

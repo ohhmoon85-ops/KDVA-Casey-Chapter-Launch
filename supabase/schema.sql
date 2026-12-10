@@ -17,6 +17,8 @@ create table if not exists public.casey_rsvps (
   affiliation      text,
   unit             text,
   email            text        not null,
+  service_status   text,
+  rank             text,
   wants_membership boolean     not null default false,
   created_at       timestamptz not null default now()
 );

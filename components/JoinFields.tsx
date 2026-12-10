@@ -3,9 +3,9 @@
 import { rankGroupsFor, SERVICE_STATUSES, type ServiceStatus } from '@/lib/membership';
 
 /**
- * Service status and rank, the two things joining KDVA asks for beyond
- * what the check-in already has. Used by the sign-up form, the thanks
- * screen's second offer and the roster's MAKE MEMBER.
+ * Service status and rank. Asked of everyone on the sign-up form, and
+ * again on the thanks screen and the roster's MAKE MEMBER only for rows
+ * from before the form asked them.
  *
  * Controlled by the parent, which owns the default guessed from "I am".
  */
@@ -77,7 +77,7 @@ export function JoinFields({
 
 /** The same check the server makes, for an error before the round trip. */
 export function joinFieldsError(status: ServiceStatus | '', rank: string): string {
-  if (!status) return 'Pick your service status to join KDVA.';
-  if (status !== '민간인' && !rank) return 'Pick your rank to join KDVA.';
+  if (!status) return 'Pick your service status.';
+  if (status !== '민간인' && !rank) return 'Pick your rank.';
   return '';
 }

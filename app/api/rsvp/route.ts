@@ -67,19 +67,24 @@ export async function POST(req: Request) {
     return reject('That email address does not look right.');
   }
 
-  // Join or check in only — one of the two has to be chosen; nothing is
-  // picked for the person. The rank is checked before anything is saved,
-  // so a bad choice never leaves an RSVP behind without its membership.
+  // Service status and rank are asked of everyone, joining or not. A
+  // civilian who never served has no rank. Kept as the raw values, so a
+  // later MAKE MEMBER or one-tap join can compose them without asking again.
+  if (!isServiceStatus(input.status)) {
+    return reject('Pick your service status.');
+  }
+  const service_status = input.status;
+  if (!composeRank(service_status, input.rank)) {
+    return reject('Pick your rank.');
+  }
+  const rank = service_status === '민간인' ? null : (input.rank as string);
+
+  // Join or register only — one of the two has to be chosen; nothing is
+  // picked for the person.
   if (typeof input.join !== 'boolean') {
-    return reject('Pick one: join KDVA, or check in only.');
+    return reject('Pick one: join KDVA, or register only.');
   }
   const join = input.join;
-  if (join && !isServiceStatus(input.status)) {
-    return reject('Pick your service status to join KDVA.');
-  }
-  if (join && !composeRank(input.status, input.rank)) {
-    return reject('Pick your rank to join KDVA.');
-  }
 
   // Registration stays open past the deadline on purpose. The cut-off is a
   // catering convenience, not a condition of attending, so this route never
@@ -88,7 +93,16 @@ export async function POST(req: Request) {
   try {
     const { data, error } = await supabaseAdmin()
       .from(TABLE)
-      .insert({ event: EVENT, name, affiliation, unit, email, wants_membership: join })
+      .insert({
+        event: EVENT,
+        name,
+        affiliation,
+        unit,
+        email,
+        service_status,
+        rank,
+        wants_membership: join,
+      })
       .select('id')
       .single();
 
@@ -102,13 +116,13 @@ export async function POST(req: Request) {
     return reject(GENERIC, 502);
   }
 
-  // The check-in is saved at this point and is the part that matters for
+  // The registration is saved at this point and is the part that matters for
   // the food count, so a failed membership write still answers 200. The
   // thanks screen offers the join again.
   let member: 'joined' | 'already' | 'failed' | null = null;
   if (join) {
     try {
-      const result = await addMember({ name, unit, email, status: input.status, rank: input.rank });
+      const result = await addMember({ name, unit, email, status: service_status, rank });
       member = typeof result === 'object' ? 'failed' : result;
     } catch (err) {
       console.error('member write threw', err);

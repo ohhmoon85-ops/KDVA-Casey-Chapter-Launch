@@ -20,10 +20,10 @@ const KIOSK_RESET_MS = 6000;
 
 /**
  * There is no ticket, no code and no QR — by design. What this screen adds
- * is the result of joining, and for anyone who checked in only, a second,
+ * is the result of joining, and for anyone who registered only, a second,
  * plain offer to join. The record it needs (id and join token) comes from
  * this phone's storage, or on the door tablet from memory; without it the
- * screen still says the check-in worked, it just cannot offer the join.
+ * screen still says the registration worked, it just cannot offer the join.
  */
 export function ThanksView({
   id,
@@ -60,10 +60,13 @@ export function ThanksView({
     return () => window.clearTimeout(timer);
   }, [kiosk, held, member, router]);
 
+  // Registered since rank became required: the server already has it.
+  const askRank = !record?.status;
+
   async function onJoin() {
     if (!record || joining) return;
 
-    const problem = joinFieldsError(status, rank);
+    const problem = askRank ? joinFieldsError(status, rank) : '';
     if (problem) {
       setError(problem);
       return;
@@ -76,7 +79,11 @@ export function ThanksView({
       const res = await fetch('/api/join', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: record.id, token: record.token, status, rank }),
+        body: JSON.stringify(
+          askRank
+            ? { id: record.id, token: record.token, status, rank }
+            : { id: record.id, token: record.token },
+        ),
       });
       const payload = (await res.json().catch(() => null)) as
         | { member?: 'joined' | 'already'; error?: string }
@@ -108,9 +115,9 @@ export function ThanksView({
   } else if (member === 'already') {
     lede = "You're already a KDVA member — thank you!";
   } else if (member === 'failed') {
-    lede = "You're checked in. Your KDVA sign-up did not go through — tap JOIN KDVA NOW to try again.";
+    lede = "You're registered. Your KDVA sign-up did not go through — tap JOIN KDVA NOW to try again.";
   } else if (eventDay) {
-    lede = "You're checked in. Enjoy the night.";
+    lede = "You're registered. Enjoy the night.";
   } else {
     lede = 'Just give your name at the door. Nothing to show, nothing to print.';
   }
@@ -143,13 +150,15 @@ export function ThanksView({
             </>
           ) : null}
 
-          <JoinFields
-            idPrefix="t-join"
-            status={status}
-            rank={rank}
-            onStatus={setStatus}
-            onRank={setRank}
-          />
+          {askRank ? (
+            <JoinFields
+              idPrefix="t-join"
+              status={status}
+              rank={rank}
+              onStatus={setStatus}
+              onRank={setRank}
+            />
+          ) : null}
 
           <p className="err" role="alert" aria-live="polite">
             {error}

@@ -12,7 +12,8 @@ function reject(message: string, status = 400) {
 
 /**
  * MAKE MEMBER on the roster: someone told a staff member they want to
- * join, or ticked the box before the form asked for a rank.
+ * join, or ticked the box before the form asked for a rank. The panel is
+ * filled from the registration when it has a rank, so staff confirm it.
  */
 export async function POST(req: Request) {
   if (!(await isStaff())) return reject('Not signed in.', 401);

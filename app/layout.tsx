@@ -4,9 +4,9 @@ import { SiteFooter } from '@/components/SiteFooter';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'RSVP — KDVA Casey Chapter Year-End Meet & Greet',
+  title: 'RSVP — Christmas ROK-U.S. Friendship Concert',
   description:
-    'Live K-POP at the Warrior Club, Camp Casey. Thursday 3 December 2026, 1800. Free food, BlueBeatz live on stage.',
+    'Christmas carols, jazz, and K-pop at Dragon Hill Lodge, USAG Yongsan. Wednesday 23 December 2026, 1700. Admission is free.',
   robots: { index: false, follow: false },
 };
 

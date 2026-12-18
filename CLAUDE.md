@@ -6,13 +6,17 @@
 
 ## 프로젝트
 
-2026년 12월 3일(목) 18:00–20:00 캠프 케이시 워리어 클럽에서 열리는 KDVA Casey
-Chapter **Year-End Meet & Greet**(Live K-POP, BlueBeatz 출연)의 등록·체크인 웹앱.
+2026년 12월 23일(수) 17:00–20:00 용산 기지 드래곤힐 호텔 Mezzanine Bridge Hall에서
+열리는 **Christmas ROK-U.S. Friendship Concert**의 등록·체크인 웹앱.
+주최는 KDVA Korea Region, TED Media, <Voice on the Street>.
+(포스터에는 "Mezzaning"으로 인쇄돼 있으나 화면에는 Mezzanine으로 적는다.)
 
 원래 9월 16일(수) 창설식용으로 만들었고, 같은 주소로 연말 행사에 다시 쓴다.
-행사 문구(헤더·안내·확인 화면·.ics)는 12월 포스터가 기준이다. 9월 등록자는
-DB에 `event = 'casey-2026-09-16'`으로 남아 있고, 명단은 `lib/event.ts`의
-`EVENT`(`casey-2026-12-03`)만 보여준다.
+원래 9월 16일 창설식용으로 만들었고, 12월 3일 Casey 연말 행사를 거쳐 같은 주소로
+세 번째 쓰는 것이다. 행사 문구(헤더·안내·확인 화면·.ics)는 12/23 콘서트 포스터가
+기준이다. 이전 등록자는 DB에 `event = 'casey-2026-09-16'`·`'casey-2026-12-03'`으로
+남아 있고, 명단은 `lib/event.ts`의 `EVENT`(`yongsan-2026-12-23`)만 보여준다.
+표 이름 `casey_rsvps`는 그대로 쓴다.
 
 **목적은 셋이다. 식사 인원 파악, 현장 체크인, 그리고 참석자의 KDVA 회원가입.**
 
@@ -37,15 +41,14 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    특히 푸터 면책 문구("not an official U.S. Army function or endorsement")는
    미 2사단 여단 법무실 지침에 대응하는 필수 문안이므로 삭제·축약 불가.
 
-   승인된 예외: 푸터의 Maza 박사 직함. 명세에는
-   "Dr. John P. Maza, KDVA Casey Chapter"로 되어 있으나 그는 챕터
-   **President**이며, 사용자 확인을 받아
-   "Dr. John P. Maza, President, KDVA Casey Chapter"로 적는다. 되돌리지 말 것.
+   승인된 예외: 12/23 콘서트부터 푸터의 연락처 줄(Maza 박사, Casey Chapter)을
+   뺐다(사용자 결정, 12/18). 이 행사는 KDVA Korea Region 주최이고 연락처를
+   정하지 않았다. 면책 문구는 그대로다.
 
-   승인된 예외 둘: 헤더 셋째 줄. 마감(11/27)까지는 포스터대로
-   `FREE FOOD / RSVP BY FRI 27 NOV`, 마감 다음 날부터는
-   `FREE FOOD / WALK IN, EAT, LISTEN, STAY`(포스터 하단 문구). 당일 체크인하는
-   사람에게 지난 마감일을 보이지 않기 위해서다.
+   승인된 예외 둘: 12/23 콘서트 포스터에는 등록 마감일이 없다(사용자 확인).
+   그래서 마감 관련 문구와 `registrationClosed()`·`NEXT_PUBLIC_RSVP_DEADLINE`을
+   없앴다. 당일이 아닐 때 안내는 "Registering helps us plan dinner. It is not
+   required to attend — you are welcome to walk in either way."
 
    화면 문구는 "check in" 대신 **"register"**를 쓴다(사용자 승인, 12/10):
    `REGISTER + JOIN KDVA` / `REGISTER ONLY`, "Registered as …", 당일 제목·버튼
@@ -55,10 +58,11 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    "Staff"가 그의 직함처럼 읽혔다. 스태프는 주소를 직접 입력해 들어간다.
 
    **가입 유도 승인 문안 (확정본):** `lib/membership.ts`의 `pitchFor()` 문장
-   ("I am"별 한 줄), 혜택 3줄, "Join the KDVA Casey Chapter · Free · 30 seconds",
+   ("I am"별 한 줄), 혜택 3줄, "Join KDVA Korea Region · Free · 30 seconds",
    "Email only — no birth date, no phone, no dues.", 확인 화면의
    "One more thing — KDVA membership is free." 패널과
-   "Welcome to the KDVA Casey Chapter. We'll be in touch by email.",
+   "Welcome to KDVA Korea Region. We'll be in touch by email."
+   (12/18 Casey Chapter → KDVA Korea Region, 사용자 승인),
    동료 동의 문구 "They told me they want to join KDVA.", 가입자 수 문구
    ("N people have joined KDVA for this event" / "N people joined KDVA tonight").
    거절을 비난하는 문구, 미리 선택, 숨긴 동의는 쓰지 않는다.
@@ -90,8 +94,8 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
 
    `/?same=1`(동료 연속 등록)에서 JOIN을 고르면 동의 확인란을 체크해야 제출된다.
    본인이 직접 입력하는 일반 등록과 입구 태블릿에서는 확인란이 없다.
-4. **현장 참석을 막는 장치를 두지 않는다.** 등록 마감일(2026-11-27) 이후에도
-   폼은 계속 열려 있다. 안내 문구만 바뀐다.
+4. **현장 참석을 막는 장치를 두지 않는다.** 등록 마감일은 없고, 폼은 당일까지
+   계속 열려 있다.
 5. **외부 UI 라이브러리를 설치하지 않는다.** QR 라이브러리도 필요 없다.
 
 8. **배포 주소를 바꾸지 않는다.**
@@ -168,8 +172,9 @@ JetBrains Mono 400 (라벨, letter-spacing 0.18em)
 SUPABASE_URL
 SUPABASE_SERVICE_ROLE_KEY
 STAFF_PIN
-NEXT_PUBLIC_RSVP_DEADLINE=2026-11-27
 ```
+
+(`NEXT_PUBLIC_RSVP_DEADLINE`은 더 이상 쓰지 않는다. Vercel에 남아 있어도 무해하다.)
 
 `.env.local`은 커밋하지 않는다. `.env.example`은 커밋한다.
 

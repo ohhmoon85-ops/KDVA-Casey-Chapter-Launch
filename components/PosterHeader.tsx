@@ -1,10 +1,11 @@
-import { registrationClosed } from '@/lib/event';
-
 /**
  * The poster's header block. It sits above every screen. The wording
- * follows the year-end poster (THU 3 DEC), so it is not adjustable here
- * without the poster changing first — except the last line, which drops
- * the RSVP deadline once it has passed (approved by the user).
+ * follows the Christmas ROK-U.S. Friendship Concert poster (WED 23 DEC),
+ * so it is not adjustable here without the poster changing first.
+ *
+ * The poster has no RSVP deadline (confirmed by the user), so nothing here
+ * changes with the date. The poster prints "Mezzaning Bridge Hall"; the
+ * hall at Dragon Hill Lodge is the Mezzanine, so that is what we show.
  */
 export function PosterHeader() {
   return (
@@ -13,27 +14,34 @@ export function PosterHeader() {
 
       <div className="eyebrow">
         <span>KOREA DEFENSE VETERANS ASSOCIATION</span>
-        <span>USAG CASEY / ROK</span>
+        <span>YONGSAN / ROK</span>
       </div>
 
       <h1 className="headline">
-        <span className="text-paper">LIVE</span>
-        <span className="text-red">K-POP</span>
+        <span className="text-paper">CHRISTMAS</span>
+        <span className="text-red">ROK-U.S.</span>
       </h1>
 
-      <div className="venue">CASEY CHAPTER · YEAR-END MEET &amp; GREET</div>
+      <div className="venue">FRIENDSHIP CONCERT</div>
 
-      <div className="bar">THU 3 DEC &nbsp;·&nbsp; 1800</div>
+      <div className="bar">WED 23 DEC &nbsp;·&nbsp; 1700–2000</div>
 
       <div className="meta">
-        FEATURING BLUEBEATZ / SIX-MEMBER K-POP GIRL GROUP
+        SPECIAL GUEST LEE JEONG-BONG
         <br />
-        LIVE ON STAGE AT THE WARRIOR CLUB
+        JULIA &amp; ROMIET · BLUEBEATZ · PETE JUNG BAND
         <br />
-        {/* After the catering cut-off the deadline would only confuse people
-            checking in at the door, so it gives way to the poster's own
-            walk-in line. */}
-        {registrationClosed() ? 'FREE FOOD / WALK IN, EAT, LISTEN, STAY' : 'FREE FOOD / RSVP BY FRI 27 NOV'}
+        MC KIM BO-KYUNG · PARK HA-YOOL
+        <br />
+        MEZZANINE BRIDGE HALL · DRAGON HILL LODGE
+        <br />
+        1600 DRONE &amp; DEFENSE EXPO · 1730 VIP TOUR
+        <br />
+        1800 DINNER &amp; CAROLS · ADMISSION IS FREE
+        <br />
+        HOSTED BY KDVA KOREA REGION · TED MEDIA
+        <br />
+        VOICE ON THE STREET
       </div>
     </header>
   );

@@ -111,7 +111,7 @@ export function ThanksView({
 
   let lede: string;
   if (member === 'joined') {
-    lede = "Welcome to the KDVA Casey Chapter. We'll be in touch by email.";
+    lede = "Welcome to KDVA Korea Region. We'll be in touch by email.";
   } else if (member === 'already') {
     lede = "You're already a KDVA member — thank you!";
   } else if (member === 'failed') {
@@ -179,7 +179,7 @@ export function ThanksView({
           NEXT
         </Link>
       ) : eventDay || joined ? null : (
-        <a className="btn btn-ghost" href="/kdva-casey-year-end.ics" download>
+        <a className="btn btn-ghost" href="/kdva-christmas-concert-2026.ics" download>
           ADD TO CALENDAR
         </a>
       )}
@@ -195,8 +195,8 @@ export function ThanksView({
       )}
 
       <p className="fine">
-        Thursday 3 December 2026, 1800—2000 · Warrior Club, Camp Casey. A year-end night of food,
-        live music, and good company — no long speeches.
+        Wednesday 23 December 2026, 1700—2000 · Mezzanine Bridge Hall, Dragon Hill Lodge, USAG
+        Yongsan. An evening of Christmas carols, jazz, and K-pop — admission is free.
       </p>
     </section>
   );

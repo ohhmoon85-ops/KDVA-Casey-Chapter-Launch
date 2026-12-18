@@ -37,12 +37,10 @@ const STATS_REFRESH_MS = 60_000;
  * box ticked in advance.
  */
 export function RsvpForm({
-  closed,
   eventDay,
   kiosk,
   same,
 }: {
-  closed: boolean;
   eventDay: boolean;
   /** The door tablet: remembers nothing, shows nobody's earlier registration. */
   kiosk: boolean;
@@ -282,14 +280,10 @@ export function RsvpForm({
 
       {eventDay ? (
         <p className="lede">Welcome! Register here — it takes 30 seconds. One line per person.</p>
-      ) : closed ? (
-        <p className="lede">
-          The food count is in, but you can still sign up here — and you are welcome to walk in.
-        </p>
       ) : (
         <p className="lede">
-          <b>Please reply by Friday 27 November.</b> This helps us get the food count right. It is
-          not required to attend — you are welcome to walk in either way.
+          Registering helps us plan dinner. It is not required to attend — you are welcome to walk
+          in either way.
         </p>
       )}
 
@@ -404,7 +398,7 @@ export function RsvpForm({
             onClick={() => setJoin(true)}
           >
             <b>REGISTER + JOIN KDVA</b>
-            <span>Join the KDVA Casey Chapter · Free · 30 seconds</span>
+            <span>Join KDVA Korea Region · Free · 30 seconds</span>
           </button>
           <button
             type="button"

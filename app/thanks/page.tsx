@@ -1,7 +1,7 @@
 import { ThanksView } from '@/components/ThanksView';
 import { isEventDay } from '@/lib/event';
 
-/** Per request, so the event-day wording turns on by itself on 3 December. */
+/** Per request, so the event-day wording turns on by itself on 23 December. */
 export const dynamic = 'force-dynamic';
 
 export default async function ThanksPage({

@@ -1,8 +1,9 @@
-# KDVA Casey Chapter Year-End Meet & Greet — 등록·체크인·회원가입
+# Christmas ROK-U.S. Friendship Concert — 등록·체크인·회원가입
 
-2026년 12월 3일(목) 18:00–20:00 캠프 케이시 워리어 클럽에서 열리는 KDVA Casey
-Chapter Year-End Meet & Greet(Live K-POP, BlueBeatz 출연)의 등록·체크인 웹사이트.
-9월 16일 창설식 때 만든 사이트를 같은 주소로 다시 쓴다.
+2026년 12월 23일(수) 17:00–20:00 용산 기지 드래곤힐 호텔 Mezzanine Bridge Hall에서
+열리는 Christmas ROK-U.S. Friendship Concert(주최 KDVA Korea Region, TED Media,
+<Voice on the Street>)의 등록·체크인 웹사이트. 9월 16일 Casey 창설식 때 만든
+사이트를 같은 주소로 다시 쓴다(12/3 Casey 연말 행사에 이어 세 번째).
 
 **목적은 셋이다. 음식 수량 파악, 현장 체크인, 그리고 그 자리에서 KDVA 회원가입.**
 
@@ -48,9 +49,8 @@ Chapter Year-End Meet & Greet(Live K-POP, BlueBeatz 출연)의 등록·체크인
    미리 채운다. 동료를 가입시키려면 "They told me they want to join KDVA."를
    체크해야 한다.
 
-**등록 마감일(2026-11-27)이 지나도 폼은 계속 열려 있다.** 안내 문구만
-"The food count is in, but you can still sign up here…"로 바뀐다. 행사 당일에는
-`CHECK IN` 화면이 된다. 마감은 음식 수량을 잡기 위한 편의이지 참석 조건이 아니다.
+**등록 마감일은 없다.** 폼은 당일까지 계속 열려 있고, 행사 당일에는
+`REGISTER` 화면이 된다. 등록은 저녁 인원 파악용이지 참석 조건이 아니다.
 
 ---
 
@@ -93,22 +93,21 @@ Table Editor에서 직접 지운다.
 
 ## 환경변수
 
-4개다. `.env.local`(로컬)과 Vercel 프로젝트 설정 양쪽에 넣는다.
+3개다. `.env.local`(로컬)과 Vercel 프로젝트 설정 양쪽에 넣는다.
 
 ```
 SUPABASE_URL=https://xxxxxxxx.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 STAFF_PIN=1234
-NEXT_PUBLIC_RSVP_DEADLINE=2026-11-27
 ```
 
 - `SUPABASE_SERVICE_ROLE_KEY`는 Supabase → Project Settings → API →
   Project API keys → **`service_role`** (anon 아님).
-- `STAFF_PIN`은 **행사 날짜와 무관한 숫자로.** 포스터에 `3 DEC`이 인쇄돼
-  있어서 `1203`은 제일 먼저 찍힐 숫자다. **정한 숫자를 따로 적어둘 것** —
+- `STAFF_PIN`은 **행사 날짜와 무관한 숫자로.** 포스터에 날짜가 인쇄돼
+  있어서 `1203`·`1223` 같은 숫자는 제일 먼저 찍힌다. **정한 숫자를 따로 적어둘 것** —
   Vercel에 비밀로 저장하면 다시 볼 수 없다.
-- `NEXT_PUBLIC_RSVP_DEADLINE`은 브라우저로 내려가는 값이라 Vercel에서
-  비밀로 저장할 수 없다. 정상이다.
+- 예전의 `NEXT_PUBLIC_RSVP_DEADLINE`은 더 이상 쓰지 않는다. Vercel에 남아
+  있어도 무해하다.
 - **Vercel에서 환경변수를 바꾸면 반드시 Redeploy 해야 적용된다.**
 
 `.env.local`은 `.gitignore`에 들어 있어 GitHub에 올라가지 않는다.

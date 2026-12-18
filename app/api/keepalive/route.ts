@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase';
  * Keeps the free Supabase project from being paused for inactivity.
  *
  * A paused project makes every RSVP fail, and the site can sit quiet for weeks
- * before 3 December. Supabase counts any request as activity, so one row of
+ * before 23 December. Supabase counts any request as activity, so one row of
  * `id` is enough: this route reads and never writes, and it returns no row.
  *
  * There is no secret in the URL on purpose. `.github/workflows/keepalive.yml`

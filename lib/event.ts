@@ -19,6 +19,7 @@ export const AFFILIATIONS = [
   'KATUSA',
   'ROK military',
   'DoD civilian',
+  'U.S. Embassy',
   'Veteran',
   'Family member',
   'Guest',

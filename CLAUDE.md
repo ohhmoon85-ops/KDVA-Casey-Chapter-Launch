@@ -58,7 +58,8 @@ Next.js 15 (App Router) · TypeScript · Tailwind v4 · Supabase · Vercel · pn
    "Staff"가 그의 직함처럼 읽혔다. 스태프는 주소를 직접 입력해 들어간다.
 
    **가입 유도 승인 문안 (확정본):** `lib/membership.ts`의 `pitchFor()` 문장
-   ("I am"별 한 줄), 혜택 3줄, "Join KDVA Korea Region · Free · 30 seconds",
+   ("I am"별 한 줄 — 12/18 `U.S. Embassy` 추가: "Keep your Korea connection after
+   your posting ends."), 혜택 3줄, "Join KDVA Korea Region · Free · 30 seconds",
    "Email only — no birth date, no phone, no dues.", 확인 화면의
    "One more thing — KDVA membership is free." 패널과
    "Welcome to KDVA Korea Region. We'll be in touch by email."

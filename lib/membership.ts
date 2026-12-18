@@ -113,7 +113,8 @@ export function composeRank(status: unknown, rank: unknown): string | null {
 /**
  * A first guess at service status from the "I am" answer, so most people
  * only have to pick a rank. It is a default the person can change, never
- * a decision. Family members and guests get no guess.
+ * a decision. Family members and guests get no guess, and nor do U.S.
+ * Embassy staff: most are civilians, but attachés and Marines are not.
  */
 export function statusFromAffiliation(affiliation: string | null | undefined): ServiceStatus | '' {
   switch (affiliation) {
@@ -139,6 +140,7 @@ const PITCHES: Record<string, string> = {
   KATUSA: 'Stay connected with your U.S. battle buddies after you ETS.',
   'ROK military': 'Stay connected with your U.S. counterparts — tonight and long after.',
   'DoD civilian': 'Keep your Korea connection after your tour ends.',
+  'U.S. Embassy': 'Keep your Korea connection after your posting ends.',
   Veteran: 'Welcome back to the Korea family.',
   'Family member': 'Be part of the ROK-US alliance community.',
   Guest: 'Be part of the ROK-US alliance community.',
